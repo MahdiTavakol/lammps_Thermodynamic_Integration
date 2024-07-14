@@ -140,6 +140,7 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
       #ifdef __AVX__
          #undef INTEL_VECTOR_WIDTH
          #define INTEL_VECTOR_WIDTH 8
+         #define INTEL_COMPILE_WIDTH INTEL_VECTOR_WIDTH
       #endif
       #ifdef __AVX2__
          #undef INTEL_VECTOR_WIDTH
@@ -194,7 +195,7 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
 
    #define IP_PRE_omp_range(ifrom, ito, tid, inum, nthreads)       \
      {                                                             \
-      int idelta = inum/nthreads;                                 \
+       int idelta = inum/nthreads;                                 \
        const int imod = inum % nthreads;                           \
        ifrom = tid * idelta;                                       \
        ito = ifrom + idelta;                                       \
