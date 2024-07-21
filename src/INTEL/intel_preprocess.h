@@ -178,13 +178,11 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
 #endif
 
 #if INTEL_DATA_ALIGN > 1
-
    #define IP_PRE_edge_align(n, esize)                                     \
      {                                                                     \
        const int pad_mask = ~static_cast<int>(INTEL_DATA_ALIGN/esize-1);   \
        n = (n + INTEL_DATA_ALIGN / esize - 1) & pad_mask;                  \
      }
-
 #else
    #define IP_PRE_edge_align(n, esize)                                     \
 #endif
@@ -263,11 +261,11 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
      {                                                             \
        tid = omp_get_thread_num();                                 \
        IP_PRE_omp_range_align(ifrom, ito, tid, inum, nthreads,     \
-                           datasize);                           \
+                              datasize);                           \
      }
 
    #define IP_PRE_omp_range_vec(ifrom, ito, tid, inum, nthreads,   \
-                             vecsize)                           \
+                                vecsize)                           \
      {                                                             \
        int idelta = static_cast<int>(ceil(static_cast<float>(inum) \
                                        /vecsize/nthreads));     \
@@ -278,15 +276,15 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
      }
 
    #define IP_PRE_omp_range_id_vec(ifrom, ito, tid, inum,          \
-                                nthreads, vecsize)              \
+                                   nthreads, vecsize)              \
      {                                                             \
        tid = omp_get_thread_num();                                 \
        IP_PRE_omp_range_vec(ifrom, ito, tid, inum, nthreads,       \
-                         vecsize);                              \
+                            vecsize);                              \
      }
 
    #define IP_PRE_omp_stride_id_vec(ifrom, ip, ito, tid, inum,     \
-                                 nthr, vecsize)                 \
+                                    nthr, vecsize)                 \
      {                                                             \
        tid = omp_get_thread_num();                                 \
        if (nthr <= INTEL_HTHREADS) {                               \
@@ -302,7 +300,7 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
          ip = INTEL_HTHREADS * vecsize;                            \
        } else {                                                    \
          IP_PRE_omp_range_vec(ifrom, ito, tid, inum, nthr,         \
-                           vecsize);                            \
+                              vecsize);                            \
          ip = vecsize;                                             \
        }                                                           \
      }
@@ -578,7 +576,7 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
      else                                                                  \
        vwidth = INTEL_COMPILE_WIDTH;                                       \
      if (vwidth < 4) vwidth = 4;                                           \
-     _use_omp_pragma("omp simd aligned(ovv:64)")                          \
+     _use_omp_pragma("omp simd aligned(ovv:64)")                           \
      for (int v = 0; v < vwidth; v++) ovv[v] = (acc_t)0.0;                 \
      int remainder = lt % vwidth;                                          \
      if (lf > lt) remainder = 0;                                           \
