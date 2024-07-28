@@ -19,42 +19,42 @@
 #include "lmptype.h"
 
 #ifdef __INTEL_LLVM_COMPILER
-   #define USE_OMP_SIMD
-   // For clang there might be a need for a similar sentence
-   #define __INTEL_COMPILER __INTEL_LLVM_COMPILER
-   #define __INTEL_COMPILER_BUILD_DATE __INTEL_LLVM_COMPILER
-   // Indicate to vectorizer that it is safe to use dword indexed gather
-   #define IP_PRE_dword_index(i) ((i) & NEIGHMASK)
+#   define USE_OMP_SIMD
+// For clang there might be a need for a similar sentence
+#   define __INTEL_COMPILER __INTEL_LLVM_COMPILER
+#   define __INTEL_COMPILER_BUILD_DATE __INTEL_LLVM_COMPILER
+// Indicate to vectorizer that it is safe to use dword indexed gather
+#   define IP_PRE_dword_index(i) ((i) & NEIGHMASK)
 #else
-   #define IP_PRE_dword_index(i) i
+#   define IP_PRE_dword_index(i) i
 #endif
 
 #ifdef __clang__
-   #define USE_OMP_SIMD
-   #define CLANG_COMPILER __clang__
-   #define CLANG_COMPILER_VERSION __clang_version__
-   #define IP_PRE_dword_index(i) i
+#   define USE_OMP_SIMD
+#   define CLANG_COMPILER __clang__
+#   define CLANG_COMPILER_VERSION __clang_version__
+#   define IP_PRE_dword_index(i) i
 #endif
 
 #ifdef __INTEL_COMPILER
-   #define LMP_SIMD_COMPILER
-   #if (__INTEL_COMPILER_BUILD_DATE > 20160720)
-      #define LMP_INTEL_USE_SIMDOFF
-   #endif
-   #pragma warning (disable:3948)
-   #pragma warning (disable:3949)
-   #pragma warning (disable:13200)
+#   define LMP_SIMD_COMPILER
+#   if (__INTEL_COMPILER_BUILD_DATE > 20160720)
+#      define LMP_INTEL_USE_SIMDOFF
+#   endif
+#   pragma warning (disable:3948)
+#   pragma warning (disable:3949)
+#   pragma warning (disable:13200)
 #endif
 
 #ifdef __INTEL_OFFLOAD
-   #ifdef LMP_INTEL_OFFLOAD
-      #define _LMP_INTEL_OFFLOAD
-      #ifdef __TARGET_ARCH_MIC
-         #ifndef __MIC__
-            #define __MIC__ 1
-         #endif
-      #endif
-   #endif
+#   ifdef LMP_INTEL_OFFLOAD
+#      define _LMP_INTEL_OFFLOAD
+#      ifdef __TARGET_ARCH_MIC
+#         ifndef __MIC__
+#            define __MIC__ 1
+#         endif
+#      endif
+#   endif
 #endif
 
 #ifndef LMP_INTEL_PREPROCESS_H
@@ -63,19 +63,19 @@
 // LAMMPS_MEMALIGN is set to 64 by default for -DLMP_INTEL
 // so we only need to error out in case of a different alignment
 #if LAMMPS_MEMALIGN && (LAMMPS_MEMALIGN != 64)
-   #error Please set -DLAMMPS_MEMALIGN=64 in CCFLAGS of your LAMMPS makefile for INTEL package
+#   error Please set -DLAMMPS_MEMALIGN=64 in CCFLAGS of your LAMMPS makefile for INTEL package
 #endif
 
 #if defined(_OPENMP)
-   #define _use_omp_pragma(txt) _Pragma(txt)
+#   define _use_omp_pragma(txt) _Pragma(txt)
 #else
-   #define _use_omp_pragma(txt)
+#   define _use_omp_pragma(txt)
 #endif
 
 #if defined(LMP_SIMD_COMPILER)
-   #define _use_simd_pragma(txt) _Pragma(txt)
+#   define _use_simd_pragma(txt) _Pragma(txt)
 #else
-   #define _use_simd_pragma(txt)
+#   define _use_simd_pragma(txt)
 #endif
 
 namespace LAMMPS_NS {
@@ -96,71 +96,71 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
 #define INTEL_P3M_ALIGNED_MAXORDER 8
 
 #ifdef __INTEL_COMPILER
-   #ifdef __AVX__
-      #undef INTEL_VECTOR_WIDTH
-      #define INTEL_VECTOR_WIDTH 8
-   #endif
+#   ifdef __AVX__
+#      undef INTEL_VECTOR_WIDTH
+#      define INTEL_VECTOR_WIDTH 8
+#   endif
 
-   #ifdef __AVX2__
-      #undef INTEL_VECTOR_WIDTH
-      #define INTEL_VECTOR_WIDTH 8
-   #endif
+#   ifdef __AVX2__
+#      undef INTEL_VECTOR_WIDTH
+#      define INTEL_VECTOR_WIDTH 8
+#   endif
 
-   #ifdef __AVX512F__
-      #undef INTEL_VECTOR_WIDTH
-      #define INTEL_VECTOR_WIDTH 16
-      #define INTEL_V512 1
-      #define INTEL_VMASK 1
-   #else
-      #ifdef __MIC__
-         #define INTEL_V512 1
-         #define INTEL_VMASK 1
-         #define INTEL_HTHREADS 4
-      #endif
-   #endif
+#   ifdef __AVX512F__
+#      undef INTEL_VECTOR_WIDTH
+#      define INTEL_VECTOR_WIDTH 16
+#      define INTEL_V512 1
+#      define INTEL_VMASK 1
+#   else
+#      ifdef __MIC__
+#         define INTEL_V512 1
+#         define INTEL_VMASK 1
+#         define INTEL_HTHREADS 4
+#      endif
+#   endif
 
-   #ifdef __AVX512ER__
-      #define INTEL_HTHREADS 4
-   #endif
+#   ifdef __AVX512ER__
+#      define INTEL_HTHREADS 4
+#   endif
 
-   #ifdef __AVX512CD__
-      #ifndef _LMP_INTEL_OFFLOAD
-         #define LMP_USE_AVXCD
-      #endif
-   #endif
+#   ifdef __AVX512CD__
+#      ifndef _LMP_INTEL_OFFLOAD
+#         define LMP_USE_AVXCD
+#      endif
+#   endif
 
-   #ifdef __MIC__
-      #define INTEL_COMPILE_WIDTH INTEL_MIC_VECTOR_WIDTH
-   #else
-      #define INTEL_COMPILE_WIDTH INTEL_VECTOR_WIDTH
-   #endif
+#   ifdef __MIC__
+#      define INTEL_COMPILE_WIDTH INTEL_MIC_VECTOR_WIDTH
+#   else
+#      define INTEL_COMPILE_WIDTH INTEL_VECTOR_WIDTH
+#   endif
 
 #else
-   #ifdef CLANG_COMPILER
-      #ifdef __AVX__
-         #undef INTEL_VECTOR_WIDTH
-         #define INTEL_VECTOR_WIDTH 8
-         #define INTEL_COMPILE_WIDTH INTEL_VECTOR_WIDTH
-      #endif
-      #ifdef __AVX2__
-         #undef INTEL_VECTOR_WIDTH
-         #define INTEL_VECTOR_WIDTH 8
-         #define INTEL_COMPILE_WIDTH INTEL_VECTOR_WIDTH
-      #endif
-      #ifdef __AVX512F__
-         #undef INTEL_VECTOR_WIDTH
-         #define INTEL_VECTOR_WIDTH 16
-         #define INTEL_V512 1
-         #define INTEL_VMASK 1
-      #endif
-   #else
-      #undef INTEL_VECTOR_WIDTH
-      #define INTEL_VECTOR_WIDTH 1
-      #define INTEL_COMPILE_WIDTH 1
-      #if defined(__AVX512F__) && !defined(INTEL_VMASK)
-         #define INTEL_VMASK 1
-      #endif
-   #endif
+#   ifdef CLANG_COMPILER
+#      ifdef __AVX__
+#         undef INTEL_VECTOR_WIDTH
+#         define INTEL_VECTOR_WIDTH 8
+#         define INTEL_COMPILE_WIDTH INTEL_VECTOR_WIDTH
+#      endif
+#      ifdef __AVX2__
+#         undef INTEL_VECTOR_WIDTH
+#         define INTEL_VECTOR_WIDTH 8
+#         define INTEL_COMPILE_WIDTH INTEL_VECTOR_WIDTH
+#      endif
+#      ifdef __AVX512F__
+#         undef INTEL_VECTOR_WIDTH
+#         define INTEL_VECTOR_WIDTH 16
+#         define INTEL_V512 1
+#         define INTEL_VMASK 1
+#      endif
+#   else
+#      undef INTEL_VECTOR_WIDTH
+#      define INTEL_VECTOR_WIDTH 1
+#      define INTEL_COMPILE_WIDTH 1
+#      if defined(__AVX512F__) && !defined(INTEL_VMASK)
+#         define INTEL_VMASK 1
+#      endif
+#   endif
 
 #endif
 
@@ -174,17 +174,17 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
 #define INTEL_MAX_COI_CORES 36
 
 #ifndef INTEL_HTHREADS
-   #define INTEL_HTHREADS 2
+#   define INTEL_HTHREADS 2
 #endif
 
 #if INTEL_DATA_ALIGN > 1
-   #define IP_PRE_edge_align(n, esize)                                     \
+#   define IP_PRE_edge_align(n, esize)                                     \
      {                                                                     \
        const int pad_mask = ~static_cast<int>(INTEL_DATA_ALIGN/esize-1);   \
        n = (n + INTEL_DATA_ALIGN / esize - 1) & pad_mask;                  \
      }
 #else
-   #define IP_PRE_edge_align(n, esize)                                     \
+#   define IP_PRE_edge_align(n, esize)                                     \
 #endif
 
 #define IP_PRE_get_stride(stride, n, datasize, torque)          \
@@ -198,7 +198,7 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
 
 #if defined(_OPENMP)
 
-   #define IP_PRE_omp_range(ifrom, ito, tid, inum, nthreads)       \
+#   define IP_PRE_omp_range(ifrom, ito, tid, inum, nthreads)       \
      {                                                             \
        int idelta = inum/nthreads;                                 \
        const int imod = inum % nthreads;                           \
@@ -213,13 +213,13 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
        }                                                           \
      }
 
-   #define IP_PRE_omp_range_id(ifrom, ito, tid, inum, nthreads)    \
+#   define IP_PRE_omp_range_id(ifrom, ito, tid, inum, nthreads)    \
      {                                                             \
        tid = omp_get_thread_num();                                 \
        IP_PRE_omp_range(ifrom, ito, tid, inum, nthreads);          \
      }
 
-   #define IP_PRE_omp_stride(ifrom, ip, ito, tid, inum, nthr)      \
+#   define IP_PRE_omp_stride(ifrom, ip, ito, tid, inum, nthr)      \
      {                                                             \
        if (nthr <= INTEL_HTHREADS) {                               \
          ifrom = tid;                                              \
@@ -238,13 +238,13 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
        }                                                           \
      }
 
-   #define IP_PRE_omp_stride_id(ifrom, ip, ito, tid, inum, nthr)   \
+#   define IP_PRE_omp_stride_id(ifrom, ip, ito, tid, inum, nthr)   \
      {                                                             \
        tid = omp_get_thread_num();                                 \
        IP_PRE_omp_stride(ifrom, ip, ito, tid, inum, nthr);         \
      }
 
-   #define IP_PRE_omp_range_align(ifrom, ito, tid, inum, nthreads, \
+#   define IP_PRE_omp_range_align(ifrom, ito, tid, inum, nthreads, \
                                 datasize)                          \
    {                                                               \
      int chunk_size = INTEL_DATA_ALIGN / datasize;                 \
@@ -256,7 +256,7 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
      if (ito > inum) ito = inum;                                   \
    }
 
-   #define IP_PRE_omp_range_id_align(ifrom, ito, tid, inum,        \
+#   define IP_PRE_omp_range_id_align(ifrom, ito, tid, inum,        \
                                    nthreads, datasize)             \
      {                                                             \
        tid = omp_get_thread_num();                                 \
@@ -264,7 +264,7 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
                               datasize);                           \
      }
 
-   #define IP_PRE_omp_range_vec(ifrom, ito, tid, inum, nthreads,   \
+#   define IP_PRE_omp_range_vec(ifrom, ito, tid, inum, nthreads,   \
                                 vecsize)                           \
      {                                                             \
        int idelta = static_cast<int>(ceil(static_cast<float>(inum) \
@@ -275,7 +275,7 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
        if (ito > inum) ito = inum;                                 \
      }
 
-   #define IP_PRE_omp_range_id_vec(ifrom, ito, tid, inum,          \
+#   define IP_PRE_omp_range_id_vec(ifrom, ito, tid, inum,          \
                                    nthreads, vecsize)              \
      {                                                             \
        tid = omp_get_thread_num();                                 \
@@ -283,7 +283,7 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
                             vecsize);                              \
      }
 
-   #define IP_PRE_omp_stride_id_vec(ifrom, ip, ito, tid, inum,     \
+#   define IP_PRE_omp_stride_id_vec(ifrom, ip, ito, tid, inum,     \
                                     nthr, vecsize)                 \
      {                                                             \
        tid = omp_get_thread_num();                                 \
@@ -307,20 +307,20 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
 
 #else
 
-   #define IP_PRE_omp_range_id(ifrom, ito, tid, inum, nthreads)    \
+#   define IP_PRE_omp_range_id(ifrom, ito, tid, inum, nthreads)    \
      {                                                             \
        tid = 0;                                                    \
        ifrom = 0;                                                  \
        ito = inum;                                                 \
      }
 
-   #define IP_PRE_omp_range(ifrom, ito, tid, inum, nthreads)       \
+#   define IP_PRE_omp_range(ifrom, ito, tid, inum, nthreads)       \
      {                                                             \
        ifrom = 0;                                                  \
        ito = inum;                                                 \
      }
 
-   #define IP_PRE_omp_stride_id(ifrom, ip, ito, tid, inum, nthr)   \
+#   define IP_PRE_omp_stride_id(ifrom, ip, ito, tid, inum, nthr)   \
      {                                                             \
        tid = 0;                                                    \
        ifrom = 0;                                                  \
@@ -328,14 +328,14 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
        ip = 1;                                                     \
      }
 
-   #define IP_PRE_omp_range_align(ifrom, ito, tid, inum, nthreads, \
+#   define IP_PRE_omp_range_align(ifrom, ito, tid, inum, nthreads, \
                              datasize)                          \
    {                                                               \
        ifrom = 0;                                                  \
        ito = inum;                                                 \
    }
 
-   #define IP_PRE_omp_range_id_align(ifrom, ito, tid, inum,        \
+#   define IP_PRE_omp_range_id_align(ifrom, ito, tid, inum,        \
                                 nthreads, datasize)             \
    {                                                               \
      tid = 0;                                                      \
@@ -343,7 +343,7 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
      ito = inum;                                                   \
    }
 
-   #define IP_PRE_omp_range_id_vec(ifrom, ito, tid, inum,          \
+#   define IP_PRE_omp_range_id_vec(ifrom, ito, tid, inum,          \
                                 nthreads, vecsize)              \
      {                                                             \
        tid = 0;                                                    \
@@ -351,7 +351,7 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
        ito = inum;                                                 \
      }
 
-   #define IP_PRE_omp_stride_id_vec(ifrom, ip, ito, tid, inum,     \
+#   define IP_PRE_omp_stride_id_vec(ifrom, ip, ito, tid, inum,     \
                                  nthr, vecsize)                 \
      {                                                             \
        tid = 0;                                                    \
@@ -909,9 +909,9 @@ inline double MIC_Wtime() {
 // No coprocessor
 #else
 
-   #if INTEL_NBOR_PAD > 1
+#   if INTEL_NBOR_PAD > 1
 
-      #define IP_PRE_neighbor_pad(jnum, offload)                              \
+#      define IP_PRE_neighbor_pad(jnum, offload)                              \
       {                                                                       \
         const int pad_mask = ~static_cast<int>(INTEL_NBOR_PAD *               \
                                                sizeof(float) /                \
@@ -920,17 +920,17 @@ inline double MIC_Wtime() {
                 sizeof(flt_t) - 1) & pad_mask;                                \
       }
 
-   #else
+#   else
 
       #define IP_PRE_neighbor_pad(jnum, offload)
 
-   #endif
+#   endif
 
-   #define MIC_Wtime MPI_Wtime
-   #define IP_PRE_pack_separate_buffers(fix, buffers, ago, offload,        \
+#   define MIC_Wtime MPI_Wtime
+#   define IP_PRE_pack_separate_buffers(fix, buffers, ago, offload,        \
                                      nlocal, nall)
 
-   #define IP_PRE_get_transfern(ago, newton, eflag, vflag,                 \
+#   define IP_PRE_get_transfern(ago, newton, eflag, vflag,                 \
                                 buffers, offload, fix, separate_flag,      \
                                 x_size, q_size, ev_size, f_stride)         \
    {                                                                       \
@@ -943,7 +943,7 @@ inline double MIC_Wtime() {
      f_stride = buffers->get_stride(f_length);                             \
    }
 
-   #define IP_PRE_get_buffers(offload, buffers, fix, tc, f_start,          \
+#   define IP_PRE_get_buffers(offload, buffers, fix, tc, f_start,          \
                               ev_global)                                   \
    {                                                                       \
      tc = comm->nthreads;                                                  \
@@ -952,10 +952,10 @@ inline double MIC_Wtime() {
      ev_global = buffers->get_ev_global_host();                            \
    }
 
-   #define IP_PRE_repack_for_offload(newton, separate_flag, nlocal, nall,  \
+#   define IP_PRE_repack_for_offload(newton, separate_flag, nlocal, nall,  \
                                      f_stride, x, q)
 
-   #define IP_PRE_fdotr_reduce_omp(newton, nall, minlocal, nthreads,       \
+#   define IP_PRE_fdotr_reduce_omp(newton, nall, minlocal, nthreads,       \
                                    f_start, f_stride, x, offload, vflag,   \
                                    ov0, ov1, ov2, ov3, ov4, ov5)           \
    {                                                                       \
@@ -968,7 +968,7 @@ inline double MIC_Wtime() {
      }                                                                     \
    }
 
-   #define IP_PRE_fdotr_reduce(newton, nall, nthreads, f_stride, vflag,    \
+#   define IP_PRE_fdotr_reduce(newton, nall, nthreads, f_stride, vflag,    \
                                ov0, ov1, ov2, ov3, ov4, ov5)               \
    {                                                                       \
      if (newton) {                                                         \
