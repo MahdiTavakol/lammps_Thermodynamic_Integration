@@ -562,7 +562,7 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
 // USE_OMP_SIMD is defined
 #else
 
-   #define IP_PRE_fdotr_acc_force_l5(lf, lt, minlocal, nthreads, f_start,  \
+#   define IP_PRE_fdotr_acc_force_l5(lf, lt, minlocal, nthreads, f_start,  \
                                      f_stride, pos, ov0, ov1, ov2,         \
                                      ov3, ov4, ov5)                        \
    {                                                                       \
@@ -722,7 +722,7 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
      }                                                                     \
    }
 
-   #define IP_PRE_fdotr_acc_force(nall, minlocal, nthreads, f_start,       \
+#   define IP_PRE_fdotr_acc_force(nall, minlocal, nthreads, f_start,       \
                                   f_stride, pos, offload, vflag, ov0, ov1, \
                                   ov2, ov3, ov4, ov5)                      \
    {                                                                       \
