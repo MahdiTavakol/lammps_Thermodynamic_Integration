@@ -576,7 +576,7 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
      else                                                                  \
        vwidth = INTEL_COMPILE_WIDTH;                                       \
      if (vwidth < 4) vwidth = 4;                                           \
-     _use_omp_pragma("omp simd aligned(ovv:64)")                           \
+     _use_simd_pragma("omp simd aligned(ovv:64)")                           \
      for (int v = 0; v < vwidth; v++) ovv[v] = (acc_t)0.0;                 \
      int remainder = lt % vwidth;                                          \
      if (lf > lt) remainder = 0;                                           \
@@ -584,7 +584,7 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
      if (nthreads == 2) {                                                  \
        acc_t *f_scalar2 = f_scalar + f_stride4;                            \
        for (int n = lf; n < v_range; n += vwidth) {                        \
-         _use_omp_pragma("omp simd aligned(f_scalar,f_scalar2,ovv,x_scalar:64)")\
+         _use_simd_pragma("omp simd aligned(f_scalar,f_scalar2,ovv,x_scalar:64)")\
          for (int v = 0; v < vwidth; v++) {                                \
            f_scalar[n+v] += f_scalar2[n+v];                                \
            ovv[v] += f_scalar[n+v] * x_scalar[n+v];                        \
@@ -606,9 +606,9 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
            ov5 += f_scalar[n+14] * x_scalar[n+13];                         \
          }                                                                 \
        }                                                                   \
-       _use_omp_pragma("vector aligned")                                  \
-       _use_omp_pragma("ivdep")                                           \
-       _use_omp_pragma("loop_count min(4) max(INTEL_COMPILE_WIDTH)")      \
+       _use_simd_pragma("vector aligned")                                  \
+       _use_simd_pragma("ivdep")                                           \
+       _use_simd_pragma("loop_count min(4) max(INTEL_COMPILE_WIDTH)")      \
        for (int n = v_range; n < lt; n++)                                  \
          f_scalar[n] += f_scalar2[n];                                      \
      } else if (nthreads==4) {                                             \
@@ -616,7 +616,7 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
        acc_t *f_scalar3 = f_scalar2 + f_stride4;                           \
        acc_t *f_scalar4 = f_scalar3 + f_stride4;                           \
        for (int n = lf; n < v_range; n += vwidth) {                        \
-         _use_omp_pragma("omp simd aligned(f_scalar,f_scalar2,f_scalar3,f_scalar4,ovv:64)") \
+         _use_simd_pragma("omp simd aligned(f_scalar,f_scalar2,f_scalar3,f_scalar4,ovv:64)") \
          for (int v = 0; v < vwidth; v++) {                                \
            f_scalar[n+v] += f_scalar2[n+v] + f_scalar3[n+v] +              \
              f_scalar4[n+v];                                               \
@@ -639,14 +639,14 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
            ov5 += f_scalar[n+14] * x_scalar[n+13];                         \
          }                                                                 \
        }                                                                   \
-       _use_omp_pragma("vector aligned")                                  \
-       _use_omp_pragma("ivdep")                                           \
-       _use_omp_pragma("loop_count min(4) max(INTEL_COMPILE_WIDTH)")      \
+       _use_simd_pragma("vector aligned")                                  \
+       _use_simd_pragma("ivdep")                                           \
+       _use_simd_pragma("loop_count min(4) max(INTEL_COMPILE_WIDTH)")      \
        for (int n = v_range; n < lt; n++)                                  \
          f_scalar[n] += f_scalar2[n] + f_scalar3[n] + f_scalar4[n];        \
      } else if (nthreads==1) {                                             \
        for (int n = lf; n < v_range; n += vwidth) {                        \
-         _use_omp_pragma("omp simd aligned(ovv,f_scalar,x_scalar:64)")    \
+         _use_simd_pragma("omp simd aligned(ovv,f_scalar,x_scalar:64)")    \
          for (int v = 0; v < vwidth; v++)                                  \
            ovv[v] += f_scalar[n+v] * x_scalar[n+v];                        \
          ov3 += f_scalar[n+1] * x_scalar[n+0];                             \
@@ -670,7 +670,7 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
        acc_t *f_scalar2 = f_scalar + f_stride4;                            \
        acc_t *f_scalar3 = f_scalar2 + f_stride4;                           \
        for (int n = lf; n < v_range; n += vwidth) {                        \
-         _use_omp_pragma("omp simd aligned(f_scalar,f_scalar2,f_scalar3,ovv,x_scalar:64)") \
+         _use_simd_pragma("omp simd aligned(f_scalar,f_scalar2,f_scalar3,ovv,x_scalar:64)") \
          for (int v = 0; v < vwidth; v++) {                                \
            f_scalar[n+v] += f_scalar2[n+v] + f_scalar3[n+v];               \
            ovv[v] += f_scalar[n+v] * x_scalar[n+v];                        \
@@ -692,15 +692,15 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
            ov5 += f_scalar[n+14] * x_scalar[n+13];                         \
          }                                                                 \
        }                                                                   \
-       _use_omp_pragma("vector aligned")                                  \
-       _use_omp_pragma("ivdep")                                           \
-       _use_omp_pragma("loop_count min(4) max(INTEL_COMPILE_WIDTH)")      \
+       _use_simd_pragma("vector aligned")                                  \
+       _use_simd_pragma("ivdep")                                           \
+       _use_simd_pragma("loop_count min(4) max(INTEL_COMPILE_WIDTH)")      \
         for (int n = v_range; n < lt; n++)                                  \
          f_scalar[n] += f_scalar2[n] + f_scalar3[n];                       \
-     }                                                                        \
+     }                                                                     \
      for (int n = v_range; n < lt; n += 4) {                               \
-       _use_omp_pragma("vector aligned")                                  \
-       _use_omp_pragma("ivdep")                                           \
+       _use_simd_pragma("vector aligned")                                  \
+       _use_simd_pragma("ivdep")                                           \
        for (int v = 0; v < 4; v++)                                         \
          ovv[v] += f_scalar[n+v] * x_scalar[n+v];                          \
        ov3 += f_scalar[n+1] * x_scalar[n+0];                               \
@@ -736,7 +736,7 @@ enum {TIME_PACK, TIME_HOST_NEIGHBOR, TIME_HOST_PAIR, TIME_OFFLOAD_NEIGHBOR,
      if (vflag == VIRIAL_FDOTR) t = 4; else t = 1;                         \
      acc_t *f_scalar2 = f_scalar + f_stride4 * t;                          \
      for ( ; t < nthreads; t++) {                                          \
-       _use_omp_pragma("omp simd aligned(f_scalar,f_scalar2:64)")         \
+       _use_simd_pragma("omp simd aligned(f_scalar,f_scalar2:64)")         \
        for (int n = iifrom; n < iito; n++)                                 \
          f_scalar[n] += f_scalar2[n];                                      \
        f_scalar2 += f_stride4;                                             \
