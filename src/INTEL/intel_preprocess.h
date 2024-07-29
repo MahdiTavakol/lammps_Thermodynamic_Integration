@@ -922,7 +922,7 @@ inline double MIC_Wtime() {
 
 #   else
 
-      #define IP_PRE_neighbor_pad(jnum, offload)
+#   define IP_PRE_neighbor_pad(jnum, offload)
 
 #   endif
 
